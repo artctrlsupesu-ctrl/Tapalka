@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coin Tap</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #101522;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+header {
+  background: #202d43;
+  padding: 20px;
+  color: #ffd34e;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px;
+}
+
+button {
+  border: none;
+  border-radius: 12px;
+  padding: 15px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+nav button {
+  background: #35445f;
+  color: white;
+}
+
+nav button.active {
+  background: #ffd34e;
+  color: #222;
+}
+
+.page {
+  display: none;
+  padding: 15px;
+}
+
+.page.active { display: block; }
+
+.panel {
+  background: #202d43;
+  border-radius: 18px;
+  padding: 22px;
+  margin: 15px auto;
+  max-width: 400px;
+}
+
+.balance {
+  font-size: 38px;
+  color: #ffd34e;
+  margin: 15px;
+}
+
+#tap {
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: linear-gradient(145deg,#ffe47a,#e99a19);
+  color: #34220a;
+  font-size: 32px;
+  box-shadow: 0 8px 0 #986014;
+  margin: 20px;
+}
+
+#tap:active {
+  transform: translateY(5px);
+  box-shadow: 0 3px 0 #986014;
+}
+
+#spin {
