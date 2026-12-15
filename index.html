@@ -1,257 +1,381 @@
+from pathlib import Path
 
-<!DOCTYPE html>
+html = r'''<!DOCTYPE html>
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coin Tap 2.0</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Останній потяг — Мандрівник</title>
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: #10131d;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
+:root{
+  --bg:#e9e5dc;--panel:#f4f0e8;--panel2:#e2ddd2;--text:#252722;
+  --muted:#686b63;--accent:#8b6844;--accent2:#b58a5b;--line:#c9c1b3;
+  --shadow:0 12px 35px rgba(40,35,25,.10);
 }
-
-header {
-  padding: 22px 10px;
-  font-size: 25px;
-  font-weight: bold;
-  color: #ffc94a;
+body.night{
+  --bg:#15191d;--panel:#20272d;--panel2:#29333a;--text:#e7e6df;
+  --muted:#aab2b5;--accent:#d5a66f;--accent2:#e2bc88;--line:#3b474e;
+  --shadow:0 12px 35px rgba(0,0,0,.28);
 }
-
-.balance {
-  font-size: 38px;
-  font-weight: bold;
-  margin: 20px;
-  color: #ffd45c;
-}
-
-.stats {
-  display: flex;
-  justify-content: space-around;
-  margin: 15px;
-  color: #b9c1d5;
-}
-
-.panel {
-  background: #1c2232;
-  margin: 15px;
-  padding: 20px;
-  border-radius: 18px;
-}
-
-.tap {
-  width: 175px;
-  height: 175px;
-  border-radius: 50%;
-  border: 5px solid #ffcf55;
-  background: linear-gradient(145deg,#ffe17a,#e99b20);
-  color: #392400;
-  font-size: 30px;
-  font-weight: bold;
-  box-shadow: 0 7px 0 #a56816;
-  margin: 20px;
-}
-
-.tap:active {
-  transform: translateY(5px);
-  box-shadow: 0 2px 0 #a56816;
-}
-
-button {
-  cursor: pointer;
-}
-
-.upgrade, .roulette {
-  width: 100%;
-  padding: 15px;
-  margin-top: 10px;
-  border: none;
-  border-radius: 12px;
-  background: #34476b;
-  color: white;
-  font-size: 16px;
-}
-
-.upgrade:active, .roulette:active {
-  background: #526c9e;
-}
-
-.tabs {
-  display: flex;
-  gap: 10px;
-  margin: 15px;
-}
-
-.tabs button {
-  flex: 1;
-  padding: 13px;
-  border: none;
-  border-radius: 10px;
-  background: #293249;
-  color: white;
-}
-
-.tabs button.active {
-  background: #d99b2b;
-  color: #171717;
-}
-
-.hidden { display: none; }
-
-#message {
-  color: #ffc94a;
-  min-height: 25px;
-  margin: 10px;
-}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times New Roman",serif;line-height:1.65;transition:.25s}
+button{font:inherit}
+.shell{max-width:780px;margin:auto;padding:18px 15px 45px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:22px}
+.brand{font:700 12px/1.2 Arial,sans-serif;letter-spacing:3px;color:var(--muted)}
+.theme{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:30px;padding:8px 13px;cursor:pointer;font:13px Arial}
+.screen{display:none;animation:appear .35s ease}
+.screen.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cover{min-height:75vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:30px 12px}
+.kicker{font:12px Arial,sans-serif;letter-spacing:4px;color:var(--accent);text-transform:uppercase}
+h1{font-size:clamp(36px,9vw,62px);line-height:1.03;margin:18px 0 12px;font-weight:500}
+.subtitle{color:var(--muted);font-style:italic;margin:0 auto 32px;max-width:440px}
+.primary,.choice,.secondary{cursor:pointer;border-radius:12px;padding:13px 16px;transition:.2s}
+.primary{border:0;background:var(--accent);color:#fff;font:700 14px Arial,sans-serif;letter-spacing:1px}
+.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.secondary{border:1px solid var(--line);background:var(--panel);color:var(--text)}
+.loading{font:13px Arial,sans-serif;letter-spacing:2px;color:var(--accent);margin-top:24px;min-height:24px}
+.loader{height:3px;background:var(--panel2);border-radius:4px;overflow:hidden;margin:12px auto;width:min(260px,80%)}
+.loader span{display:block;height:100%;width:0;background:var(--accent2);animation:load 2.2s ease forwards}
+@keyframes load{to{width:100%}}
+.story-card,.total-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,5vw,34px);box-shadow:var(--shadow)}
+.chapter{font:11px Arial,sans-serif;letter-spacing:2.5px;color:var(--accent);text-transform:uppercase;margin-bottom:14px}
+h2{font-size:clamp(25px,6vw,36px);font-weight:500;line-height:1.15;margin:0 0 18px}
+.story p{margin:0 0 15px}
+.story em{color:var(--accent)}
+.prompt{margin:26px 0 12px;font-weight:bold}
+.choices{display:grid;gap:10px;margin-top:12px}
+.choice{width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:14px 16px}
+.choice:hover{border-color:var(--accent);transform:translateX(3px)}
+.choice strong{color:var(--accent);margin-right:8px}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font:11px Arial,sans-serif;margin-bottom:16px}
+.progress{height:3px;background:var(--panel2);margin-bottom:22px;border-radius:4px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--accent);width:20%;transition:.3s}
+.smallnote{color:var(--muted);font-size:13px;margin-top:22px}
+.total-title{text-align:center;margin-bottom:25px}
+.total-title h2{font-size:34px}
+.rank{font-size:46px;color:var(--accent);margin:4px 0}
+.stat{margin:16px 0}
+.stat-head{display:flex;justify-content:space-between;font:13px Arial,sans-serif;margin-bottom:6px}
+.bar{height:8px;background:var(--panel2);border-radius:8px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent2);border-radius:8px;transition:width .6s}
+.quote{border-left:2px solid var(--accent);padding:8px 0 8px 16px;color:var(--muted);font-style:italic;margin:25px 0}
+.chat{margin-top:26px;border-top:1px solid var(--line);padding-top:22px}
+.chatlog{display:grid;gap:9px;margin:12px 0;max-height:260px;overflow:auto}
+.bubble{padding:10px 13px;border-radius:13px;background:var(--panel2);max-width:90%;font-size:14px}
+.bubble.you{justify-self:end;background:var(--accent);color:white}
+.chatrow{display:flex;gap:8px}
+.chatrow input{min-width:0;flex:1;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font:14px Arial}
+.chatrow button{border:0;background:var(--accent);color:white;border-radius:10px;padding:0 15px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.footer{text-align:center;color:var(--muted);font:11px Arial,sans-serif;margin-top:22px;letter-spacing:1px}
+@media(max-width:480px){.shell{padding:13px 11px 32px}.story-card{padding:21px 18px}.topbar{margin-bottom:14px}}
 </style>
 </head>
-
 <body>
+<div class="shell">
+  <div class="topbar">
+    <div class="brand">МАНДРІВНИК / ІНТЕРАКТИВНА ІСТОРІЯ</div>
+    <button class="theme" id="themeBtn" onclick="toggleTheme()">☾ Нічний режим</button>
+  </div>
 
-<header>🪙 COIN TAP 2.0</header>
+  <section class="screen active" id="welcome">
+    <div class="cover">
+      <div class="kicker">Історія № 001</div>
+      <h1>Останній<br>потяг</h1>
+      <p class="subtitle">Ти не пам'ятаєш, звідки прийшов. Але, здається, тебе тут чекали.</p>
+      <button class="primary" onclick="beginLoading()">УВІЙТИ В ІСТОРІЮ</button>
+      <div class="loading" id="loadingText"></div>
+      <div class="loader" id="loader" style="display:none"><span></span></div>
+    </div>
+  </section>
 
-<div class="balance">
-  🪙 <span id="balance">100</span>
-</div>
+  <section class="screen" id="story">
+    <div class="meta"><span id="chapterMeta">РОЗДІЛ 01</span><span id="stepMeta">КРОК 1</span></div>
+    <div class="progress"><span id="progressBar"></span></div>
+    <article class="story-card">
+      <div class="chapter" id="chapterTag">ПЛАТФОРМА</div>
+      <h2 id="storyTitle"></h2>
+      <div class="story" id="storyText"></div>
+      <div class="prompt" id="prompt"></div>
+      <div class="choices" id="choices"></div>
+      <div class="smallnote" id="storyNote"></div>
+    </article>
+  </section>
 
-<div class="stats">
-  <div>Тапи: <b id="clicks">0</b></div>
-  <div>За тап: <b id="power">1</b></div>
-</div>
-
-<div class="tabs">
-  <button class="active" onclick="showTab('mine',this)">⛏️ Майнінг</button>
-  <button onclick="showTab('shop',this)">🏪 Магазин</button>
-  <button onclick="showTab('casino',this)">🎰 Рулетка</button>
-</div>
-
-<div id="mine" class="panel">
-  <h2>Видобуток монет</h2>
-  <p>Натискай та заробляй!</p>
-  <button class="tap" onclick="tap()">TAP!</button>
-  <div id="message"></div>
-</div>
-
-<div id="shop" class="panel hidden">
-  <h2>🏪 Магазин покращень</h2>
-  <p>Покращуй силу натискання.</p>
-  <p>Твій рівень: <b id="level">1</b></p>
-  <p>Наступне покращення: <b id="nextPower">2</b> монети за тап</p>
-  <p>Ціна: 🪙 <b id="upgradeCost">50</b></p>
-  <button class="upgrade" onclick="buyUpgrade()">
-    ⚡ ПОКРАЩИТИ ТАП
-  </button>
-</div>
-
-<div id="casino" class="panel hidden">
-  <h2>🎰 Рулетка</h2>
-  <p>Вартість одного обертання: 10 монет</p>
-  <button class="roulette" onclick="spin()">КРУТИТИ РУЛЕТКУ</button>
-  <h2 id="result">❔</h2>
+  <section class="screen" id="total">
+    <div class="total-card">
+      <div class="total-title">
+        <div class="kicker">Кінець цього маршруту</div>
+        <h2>ПІДСУМОК</h2>
+        <div class="rank" id="rank">—</div>
+        <div style="color:var(--muted);font:12px Arial;letter-spacing:2px" id="routeName">МАРШРУТ</div>
+      </div>
+      <p id="totalIntro"></p>
+      <div id="stats"></div>
+      <div class="quote" id="lastQuote"></div>
+      <div class="chat">
+        <div class="chapter">ДІАЛОГ / НЕВІДОМИЙ АБОНЕНТ</div>
+        <p id="chatIntro">На екрані з'являється повідомлення. Номер відправника приховано.</p>
+        <div class="chatlog" id="chatlog">
+          <div class="bubble">Ти вже вирішив, ким був у цій історії. А тепер скажи: ти справді думаєш, що це була перша зустріч?</div>
+        </div>
+        <div class="chatrow">
+          <input id="chatInput" maxlength="180" placeholder="Написати відповідь..." onkeydown="if(event.key==='Enter')sendChat()">
+          <button onclick="sendChat()">↗</button>
+        </div>
+        <div class="smallnote">Це локальний діалог із заготовленими відповідями, не підключений до живого ШІ.</div>
+      </div>
+      <div class="actions">
+        <button class="primary" onclick="restart()">ПРОЙТИ ІНШИЙ МАРШРУТ</button>
+        <button class="secondary" onclick="showScreen('welcome')">На головну</button>
+      </div>
+    </div>
+  </section>
+  <div class="footer">НЕ ВСІ ІСТОРІЇ МАЮТЬ КІНЕЦЬ</div>
 </div>
 
 <script>
-let data = JSON.parse(localStorage.getItem("coinTapSave")) || {
-  balance: 100,
-  clicks: 0,
-  power: 1,
-  level: 1,
-  upgradeCost: 50
+const story = {
+start:{tag:"ПЛАТФОРМА",title:"Початок",text:[
+"Ти стоїш на залізничній платформі.",
+"Не пам'ятаєш, як сюди потрапив. Не знаєш, котра година. Не знаєш навіть назви станції.",
+"Навколо майже нікого. Старі лавки, тьмяне освітлення, табло з нерухомими цифрами.",
+"На платформі стоїть чоловік у сірому пальті. Він дивиться на тебе вже досить довго.",
+"— Ти запізнився, — каже він.",
+"— Куди?",
+"Чоловік хмуриться. Кілька секунд мовчить, а потім відводить погляд.",
+"— Значить, знову.",
+"З тунелю чути звук потяга. Він наближається, хоча світло фар чомусь не з'являється. Потяг зупиняється перед тобою. Двері відчиняються.",
+"Усередині горить тепле світло. Видно кілька пасажирів. Біля вікна сидить маленька дівчинка. Вона дивиться прямо на тебе й усміхається.",
+"Ти не знаєш нікого з них. Але чомусь відчуваєш, що вони знають тебе."
+],prompt:"Що робитимеш?",choices:[["А","Зайти в потяг.","A"],["Б","Залишитися на платформі.","B"]]},
+A:{tag:"ВАГОН",title:"Ти заходиш у потяг",text:[
+"Двері за спиною зачиняються. У вагоні тихо. Над дверима немає номера маршруту, лише маленький екран із написом: «Наступна зупинка — Терни».",
+"Ти проходиш повз пасажирів. Чоловік із газетою навіть не піднімає очей. Навпроти нього сидить жінка, яка тримає в руках порожню дитячу коляску.",
+"Дівчинка біля вікна продовжує дивитися на тебе.",
+"— Ти довго, — каже вона.",
+"— Ми знайомі?",
+"— Ти завжди так питаєш.",
+"Вона опускає очі й починає малювати щось пальцем на запітнілому склі. Ти помічаєш два вільних місця."
+],prompt:"Твій вибір:",choices:[["А1","Сісти поруч із дівчинкою.","A1"],["А2","Пройти далі вагоном і пошукати когось, хто пояснить, що відбувається.","A2"]]},
+B:{tag:"ПЛАТФОРМА",title:"Ти залишаєшся",text:[
+"Двері потяга починають зачинятися. Дівчинка біля вікна різко підводиться. Вона щось говорить, але скло не пропускає звуку.",
+"Потяг рушає. Чоловік у сірому пальті стоїть поруч.",
+"— Не найкращий вибір, — каже він.",
+"— А який правильний?",
+"Він дивиться на тебе так, ніби ти щойно сказав щось дуже смішне.",
+"— Правильного не існує.",
+"Потяг зникає в тунелі. На табло змінюються цифри. Тепер там написано: «Наступний потяг прибуде після прибуття попереднього»."
+],prompt:"Що робитимеш?",choices:[["Б1","Піти за чоловіком.","B1"],["Б2","Спуститися в тунель услід за потягом.","B2"]]},
+A1:{tag:"ВАГОН / ДИТИНА",title:"Поруч із дитиною",text:[
+"Ти сідаєш поруч. Дівчинка не дивиться на тебе. Вона продовжує малювати на склі. Спочатку коло, потім кілька ліній, потім щось схоже на будинок.",
+"— Як тебе звати? — запитуєш ти.",
+"— Ти забув?",
+"— Мабуть.",
+"Вона нарешті повертається.",
+"— Тоді неважливо.",
+"Після короткої паузи вона додає:",
+"— Тільки цього разу не виходь на станції.",
+"Потяг здригається. За вікном замість темряви починають з'являтися вогні величезного міста.",
+"Дівчинка притискається до скла.",
+"— Ми вже приїхали."
+],prompt:"Твій наступний вибір:",choices:[["А1.1","Запитати, чому не можна виходити.","A11"],["А1.2","Подивитися у вікно й спробувати зрозуміти, куди прибув потяг.","T"]]},
+A2:{tag:"ВАГОН / ПОШУКИ",title:"Пошуки відповідей",text:[
+"Ти йдеш коридором між вагонами. За наступними дверима — той самий вагон.",
+"Той самий чоловік із газетою. Та сама жінка з коляскою. Але дівчинки вже немає.",
+"Ти підходиш до чоловіка.",
+"— Вибачте, що це за потяг?",
+"Він повільно складає газету.",
+"— Ти справді нічого не пам'ятаєш?",
+"— Ні.",
+"— Тоді краще не шукай провідника.",
+"Він знову відкриває газету."
+],prompt:"Твій наступний вибір:",choices:[["А2.1","Вимагати пояснень.","A21"],["А2.2","Піти шукати провідника, незважаючи на попередження.","A22"]]},
+B1:{tag:"ПЛАТФОРМА / ЧОЛОВІК",title:"Чоловік у пальті",text:[
+"Ти наздоганяєш його біля виходу.",
+"— Стій. Ти мене знаєш?",
+"Він зупиняється.",
+"— Знаю достатньо.",
+"— Хто я?",
+"Чоловік дивиться на твої руки.",
+"— Це залежить від того, ким ти вирішиш бути цього разу.",
+"Він відчиняє двері. За ними не вулиця. Там ще одна платформа. І на ній стоїш ти."
+],prompt:"Твій наступний вибір:",choices:[["Б1.1","Увійти в двері.","B11"],["Б1.2","Спробувати зупинити чоловіка й змусити його пояснити побачене.","B12"]]},
+B2:{tag:"ТУНЕЛЬ",title:"Тунель",text:[
+"Ти спускаєшся на колії. Потяга не видно. Але чути його рух попереду.",
+"Тунель освітлений лампами, які поступово стають яскравішими. На стінах з'являються написи.",
+"Спочатку незрозумілі символи. Потім твоє ім'я.",
+"Ти не пам'ятаєш, щоб його комусь називав.",
+"Попереду відчинені двері з написом «ТЕХНІЧНИЙ ДОСТУП»."
+],prompt:"Твій наступний вибір:",choices:[["Б2.1","Увійти.","B21"],["Б2.2","Продовжити йти тунелем.","B22"]]},
+A11:{tag:"ВАГОН / ЗАБОРОНА",title:"Чому не виходити?",text:[
+"— Чому не можна виходити? — питаєш ти.",
+"Дівчинка стирає малюнок долонею.",
+"— Бо там ти ще не прийшов.",
+"— Куди не прийшов?",
+"Вона дивиться на двері вагона. За склом платформа повільно пропливає повз потяг, хоча той стоїть.",
+"— Ти знову ставиш не ті запитання.",
+"Світло гасне на мить. Коли воно повертається, дівчинка вже сидить на іншому кінці вагона."
+],prompt:"Що робитимеш?",choices:[["1","Підійти до неї й продовжити розмову.","END_CHILD"],["2","Вийти на платформу, попри попередження.","END_PLATFORM"]]},
+A21:{tag:"ВАГОН / КОНФЛІКТ",title:"Вимагати пояснень",text:[
+"— Досить загадок. Поясни, де я і що тут відбувається.",
+"Чоловік повільно опускає газету.",
+"— Ти завжди починаєш із вимог. А потім дивуєшся, чому тобі не довіряють.",
+"Жінка з коляскою вперше підводить голову.",
+"— Не провокуй його, — тихо каже вона. — Він не пам'ятає, що робив минулого разу."
+],prompt:"Кому повіриш?",choices:[["1","Чоловікові з газетою.","END_MAN"],["2","Жінці з порожньою коляскою.","END_WOMAN"]]},
+A22:{tag:"ВАГОН / ПРОВІДНИК",title:"Пошуки провідника",text:[
+"Ти проходиш крізь наступні двері. Далі — вузький службовий коридор.",
+"Наприкінці стоїть людина у формі провідника. Вона повернута спиною.",
+"— Нарешті, — каже провідник. — Я вже думав, ти не прийдеш.",
+"На стіні за ним висить схема потяга. Усі вагони позначені твоїм ім'ям."
+],prompt:"Твоя дія:",choices:[["1","Попросити показати схему ближче.","END_MAP"],["2","Спробувати пройти повз провідника.","END_CONDUCTOR"]]},
+B11:{tag:"ДРУГА ПЛАТФОРМА",title:"Інший ти",text:[
+"Ти переступаєш поріг. На протилежному боці платформи стоїть людина, схожа на тебе.",
+"Вона дивиться на годинник.",
+"— Цього разу раніше, — каже вона.",
+"— Хто ти?",
+"— Я? Твоя невдала спроба."
+],prompt:"Що відповіси?",choices:[["1","Запитати, що сталося з попередніми спробами.","END_DOUBLE"],["2","Підійти ближче.","END_APPROACH"]]},
+B12:{tag:"ПЛАТФОРМА / ВІДМОВА",title:"Зупинити чоловіка",text:[
+"Ти хапаєш чоловіка за рукав. Він не пручається.",
+"— Відповідай!",
+"Він дивиться на твою руку.",
+"— Ти можеш мене затримати. Але не можеш затримати відправлення.",
+"За твоєю спиною чути знайомий звук потяга. На табло з'являється напис: «Пасажир знайдений»."
+],prompt:"Твій вибір:",choices:[["1","Відпустити його й повернутися до платформи.","END_TRAIN"],["2","Не відпускати й дочекатися потяга.","END_WAIT"]]},
+B21:{tag:"ТЕХНІЧНИЙ ДОСТУП",title:"За дверима",text:[
+"За дверима — невелика кімната з моніторами. На кожному з них показана та сама платформа, але в різні роки.",
+"На одному екрані ти заходиш у потяг. На іншому — залишаєшся. На третьому тебе немає.",
+"За столом лежить журнал. Останній запис зроблений твоїм почерком:",
+"«Не дозволяй собі побачити верхні рівні»."
+],prompt:"Що зробиш?",choices:[["1","Переглянути записи на моніторах.","END_MONITORS"],["2","Забрати журнал і вийти назад.","END_JOURNAL"]]},
+B22:{tag:"ТУНЕЛЬ / ГЛИБШЕ",title:"Далі в тунель",text:[
+"Ти йдеш далі. Звук потяга стає гучнішим, але колії попереду порожні.",
+"Раптом тунель закінчується. Перед тобою — відкрите небо.",
+"Колії виходять просто на вузький міст між двома хмарочосами. Далеко внизу світиться місто Терни.",
+"На рейках лежить квиток. На ньому надруковано: «Місце: поруч із дитиною»."
+],prompt:"Твій вибір:",choices:[["1","Підібрати квиток.","END_TICKET"],["2","Іти мостом до міста.","END_BRIDGE"]]},
+T:{tag:"ТЕРНИ / ВЕРХНІЙ СЕКТОР",title:"Терни. Верхні рівні",text:[
+"Потяг рухається. Але щось не так.",
+"Ти дивишся у вікно й бачиш, як за ним пропливають величезні будівлі. Спочатку звичайні багатоповерхівки, потім хмарочоси, потім конструкції, масштаби яких неможливо оцінити.",
+"Потяг підіймається. Ти дивишся вниз. Місто залишається далеко під тобою.",
+"Ще вище — інші рівні міста. Мости між будівлями, цілі квартали на платформах, транспортні магістралі, що проходять крізь хмари.",
+"Нарешті потяг зупиняється. На екрані над дверима з'являється напис: «ТЕРНИ. ВЕРХНІЙ СЕКТОР».",
+"Двері відчиняються. На платформі стоять десятки людей. Усі вони одягнені дивно, але цілком звично поводяться. Хтось розмовляє телефоном, хтось п'є каву.",
+"Ти виходиш. До тебе одразу підходить чоловік у темно-синій формі.",
+"— Нарешті. Ми вже почали хвилюватися.",
+"— Ви хто?",
+"Чоловік завмирає.",
+"— Перепрошую?",
+"— Де я?",
+"Він уважно дивиться на тебе, потім торкається навушника.",
+"— Він знову не пам'ятає.",
+"З динаміків лунає оголошення: «Пасажир, який прибув без супроводу, просимо залишатися на місці».",
+"До тебе підходить дівчина. Вона тихо говорить:",
+"— Не слухай їх. Ти не мав сюди потрапити.",
+"І простягає руку."
+],prompt:"Кому довіришся?",choices:[["Т1","Піти з дівчиною.","END_GIRL"],["Т2","Залишитися з чоловіком у формі.","END_OFFICER"],["Т3","Ігнорувати обох і піти досліджувати місто.","END_CITY"]]}
 };
 
-function save() {
-  localStorage.setItem("coinTapSave", JSON.stringify(data));
-  update();
+const endings = {
+END_CHILD:["Ти залишаєшся поруч із дівчинкою. Вона більше нічого не пояснює. Лише перед виходом вкладає тобі в долоню складений папірець. На ньому намальована платформа, якої ти ще не бачив.","«Ти обрав слухати, а не вимагати. Це рідкість». — останні слова дівчинки."],
+END_PLATFORM:["Ти виходиш на платформу. Потяг рушає, але у вікні ти бачиш себе — того, хто так і не зайшов. Він піднімає руку й показує на годинник. Стрілки йдуть назад.","«Не кожен вихід веде назовні»."],
+END_MAN:["Чоловік називає тобі три станції. Ти не впізнаєш жодної. Але одну з них чомусь пам'ятаєш у снах.","«Ти вимагав правди. Але чи готовий ти її впізнати?»"],
+END_WOMAN:["Жінка нахиляється до тебе. У порожній колясці лежить старий квиток із датою завтрашнього дня. Вона просить не загубити його.","«Ти почув тихого пасажира. Можливо, саме він знає більше»."],
+END_MAP:["На схемі справді всі вагони підписані твоїм ім'ям. Але один вагон закреслений. Провідник каже, що туди не заходять навіть працівники.","«Ти шукав структуру. І знайшов те, чого в ній не повинно бути»."],
+END_CONDUCTOR:["Провідник не зупиняє тебе. Коли ти проходиш повз, він тихо каже: «Побачимося після прибуття». Коридор виводить назад до дівчинки.","«Ти обрав рух замість відповіді»."],
+END_DOUBLE:["Інший ти починає сміятися. Потім раптово стає серйозним. «Не повторюй мого маршруту». Він зникає, а на його місці залишається квиток.","«Ти шукав пояснення у власному відображенні»."],
+END_APPROACH:["Ти підходиш ближче. Інший ти має втомлені очі й шрам, якого в тебе немає. Він шепоче: «Тепер я можу піти».","«Ти не відступив перед невідомим»."],
+END_TRAIN:["Потяг прибуває без звуку. Чоловік зникає. Двері відчиняються, і з вагона лунає голос дівчинки: «Тепер твоя черга чекати».","«Ти відпустив контроль. Не факт, що це було слабкістю»."],
+END_WAIT:["Ти чекаєш. Потяг зупиняється, але двері відчиняються лише з іншого боку. Чоловік усміхається: «Ти все ще думаєш, що тримаєш мене?»","«Ти обрав наполегливість. Вона має свою ціну»."],
+END_MONITORS:["На моніторах ти бачиш десятки власних рішень. На одному екрані потяг прибуває до Тернів, але місто порожнє. На іншому — хтось стоїть за твоєю спиною.","«Ти хотів побачити все одразу. Тепер знаєш, що не все варто бачити»."],
+END_JOURNAL:["Ти забираєш журнал. На останній сторінці з'являється новий рядок: «Він забрав журнал». Чорнило ще мокре.","«Ти обрав зберегти доказ. Але хто його написав?»"],
+END_TICKET:["Квиток теплий, ніби його щойно тримали в руці. На звороті написано: «Не сідай на своє місце».","«Ти довірився знаку, якого не розумієш»."],
+END_BRIDGE:["Ти йдеш мостом. Місто шумить унизу, а над головою пропливають потяги. На іншому боці тебе чекає табличка: «Вхід для тих, хто вже прибув».","«Ти обрав досліджувати невідоме самостійно»."],
+END_GIRL:["Дівчина веде тебе вузьким переходом. Вона не озирається. «Тут не можна довго залишатися. Вони помічають, коли ти починаєш пам'ятати». За поворотом вона зникає.","«Ти довірився незнайомці, яка, схоже, чекала саме на тебе»."],
+END_OFFICER:["Чоловік у формі проводить тебе до ліфта. «Ми пояснимо все після перевірки». На панелі немає кнопок поверхів — лише твоє ім'я.","«Ти обрав порядок і правила. Але хто встановив їх?»."],
+END_CITY:["Ти йдеш у місто. Люди не звертають на тебе уваги, аж поки на великому екрані не з'являється твоє обличчя. Під ним напис: «ЗНИКЛИЙ ПАСАЖИР ЗНАЙДЕНИЙ».","«Ти обрав свободу руху. Місто вже знає, що ти тут»."]
+};
+
+let current="start", path=[], stats={mercy:0,curiosity:0,courage:0,pragmatism:0,distrust:0,cruelty:0};
+const statNames={mercy:"Милосердя",curiosity:"Допитливість",courage:"Відвага",pragmatism:"Прагматизм",distrust:"Недовіра",cruelty:"Жорстокість"};
+const statEffects={
+"A":[["curiosity",3],["courage",2]],"B":[["pragmatism",2],["distrust",2]],
+"A1":[["mercy",3],["curiosity",1]],"A2":[["curiosity",3],["pragmatism",1]],
+"B1":[["curiosity",2],["courage",1]],"B2":[["courage",3],["curiosity",1]],
+"A11":[["mercy",2],["curiosity",1]],"A21":[["courage",2],["cruelty",1]],"A22":[["curiosity",3],["courage",1]],
+"B11":[["curiosity",2],["courage",2]],"B12":[["courage",2],["distrust",2]],
+"B21":[["curiosity",3],["pragmatism",1]],"B22":[["courage",2],["curiosity",1]],
+"T":[["curiosity",3],["courage",1]],
+"T1":[["mercy",3],["distrust",1]],"T2":[["pragmatism",3],["distrust",1]],"T3":[["curiosity",3],["courage",1]]
+};
+let step=0;
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");window.scrollTo(0,0)}
+function beginLoading(){
+ document.getElementById("loadingText").textContent="Завантаження всесвітів…";
+ document.getElementById("loader").style.display="block";
+ setTimeout(()=>{showScreen("story");render("start")},2300);
 }
-
-function update() {
-  document.getElementById("balance").textContent =
-    Math.floor(data.balance);
-
-  document.getElementById("clicks").textContent =
-    data.clicks;
-
-  document.getElementById("power").textContent =
-    data.power;
-
-  document.getElementById("level").textContent =
-    data.level;
-
-  document.getElementById("nextPower").textContent =
-    data.power + (data.level === 1 ? 1 : data.level);
-
-  document.getElementById("upgradeCost").textContent =
-    data.upgradeCost;
+function render(id){
+ current=id; const s=story[id]; if(!s)return;
+ document.getElementById("chapterTag").textContent=s.tag;
+ document.getElementById("storyTitle").textContent=s.title;
+ document.getElementById("storyText").innerHTML=s.text.map(p=>"<p>"+escapeHTML(p)+"</p>").join("");
+ document.getElementById("prompt").textContent=s.prompt;
+ document.getElementById("chapterMeta").textContent="МАРШРУТ: "+(path.length?path.join(" → "):"ПОЧАТОК");
+ document.getElementById("stepMeta").textContent="КРОК "+(path.length+1);
+ document.getElementById("progressBar").style.width=Math.min(95,15+path.length*15)+"%";
+ document.getElementById("choices").innerHTML="";
+ s.choices.forEach(c=>{
+   const b=document.createElement("button");b.className="choice";
+   b.innerHTML="<strong>"+escapeHTML(c[0])+"</strong>"+escapeHTML(c[1]);
+   b.onclick=()=>choose(c[2],c[0]);document.getElementById("choices").appendChild(b);
+ });
+ document.getElementById("storyNote").textContent="Твої рішення впливають на підсумковий профіль.";
+ window.scrollTo(0,0);
 }
-
-function tap() {
-  data.balance += data.power;
-  data.clicks++;
-
-  document.getElementById("message").textContent =
-    "+" + data.power + " 🪙";
-
-  save();
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function choose(next,label){
+ path.push(label);
+ (statEffects[next]||[]).forEach(([k,v])=>stats[k]+=v);
+ if(endings[next]){showTotal(next);return}
+ render(next);
 }
-
-function buyUpgrade() {
-  if (data.balance < data.upgradeCost) {
-    document.getElementById("message").textContent =
-      "Не вистачає монет!";
-    return;
-  }
-
-  data.balance -= data.upgradeCost;
-  data.level++;
-  data.power++;
-
-  data.upgradeCost = Math.floor(data.upgradeCost * 1.8);
-
-  save();
+function showTotal(id){
+ const e=endings[id];showScreen("total");
+ const sum=Object.values(stats).reduce((a,b)=>a+b,0)||1;
+ let sorted=Object.entries(stats).sort((a,b)=>b[1]-a[1]);
+ const rankNames=["Спостерігач","Шукач","Вцілілий","Непередбачуваний"];
+ const rank=stats.curiosity>stats.pragmatism+2?"Шукач":stats.courage>stats.mercy+2?"Вцілілий":stats.mercy>stats.distrust?"Спостерігач":"Непередбачуваний";
+ document.getElementById("rank").textContent=rank;
+ document.getElementById("routeName").textContent=path.join(" → ");
+ document.getElementById("totalIntro").textContent="Це не оцінка правильності твоїх рішень. Це слід, який залишив цей маршрут.";
+ document.getElementById("stats").innerHTML=Object.entries(statNames).map(([k,n])=>{
+   let v=stats[k], pct=Math.min(100,Math.round(v/Math.max(1,Math.max(...Object.values(stats)))*100));
+   return `<div class="stat"><div class="stat-head"><span>${n}</span><span>${pct}%</span></div><div class="bar"><span style="width:${pct}%"></span></div></div>`;
+ }).join("");
+ document.getElementById("lastQuote").textContent=e[1];
+ document.getElementById("chatlog").innerHTML='<div class="bubble">Ти вже вирішив, ким був у цій історії. А тепер скажи: ти справді думаєш, що це була перша зустріч?</div>';
+ document.getElementById("chatInput").value="";
+ document.getElementById("chatIntro").textContent=e[0];
 }
-
-function spin() {
-  if (data.balance < 10) {
-    document.getElementById("result").textContent =
-      "Недостатньо монет!";
-    return;
-  }
-
-  data.balance -= 10;
-
-  let prizes = [0, 5, 10, 20, 50, 100];
-  let prize = prizes[Math.floor(Math.random() * prizes.length)];
-
-  data.balance += prize;
-
-  document.getElementById("result").textContent =
-    prize === 0 ? "😢 Нічого!" : "🎉 +" + prize + " монет!";
-
-  save();
+function sendChat(){
+ const input=document.getElementById("chatInput"), val=input.value.trim();if(!val)return;
+ addBubble(val,true);input.value="";
+ const replies=["Цікаво. Інші на твоєму місці відповідали інакше.","Ти знову шукаєш пояснення. Можливо, відповідь не в тому, що сталося, а в тому, що ти обрав.","Я не можу сказати, чи пам'ятаєш ти мене. Але я пам'ятаю всі твої маршрути.","Ти думаєш, це кінець? Це лише той момент, коли сторінка перестає розповідати."];
+ setTimeout(()=>addBubble(replies[(val.length+path.length)%replies.length],false),350);
 }
-
-function showTab(tab, button) {
-  document.getElementById("mine").classList.add("hidden");
-  document.getElementById("shop").classList.add("hidden");
-  document.getElementById("casino").classList.add("hidden");
-
-  document.getElementById(tab).classList.remove("hidden");
-
-  document.querySelectorAll(".tabs button").forEach(b =>
-    b.classList.remove("active")
-  );
-
-  button.classList.add("active");
-}
-
-update();
+function addBubble(t,you){const d=document.createElement("div");d.className="bubble"+(you?" you":"");d.textContent=t;const log=document.getElementById("chatlog");log.appendChild(d);log.scrollTop=log.scrollHeight}
+function restart(){path=[];stats={mercy:0,curiosity:0,courage:0,pragmatism:0,distrust:0,cruelty:0};showScreen("story");render("start")}
+function toggleTheme(){document.body.classList.toggle("night");const n=document.body.classList.contains("night");document.getElementById("themeBtn").textContent=n?"☀ Денний режим":"☾ Нічний режим";localStorage.setItem("wandererTheme",n?"night":"day")}
+if(localStorage.getItem("wandererTheme")==="night"){document.body.classList.add("night");document.getElementById("themeBtn").textContent="☀ Денний режим"}
 </script>
-
 </body>
-</html>
+</html>'''
+
+path = Path("/mnt/data/ostanniy_potyag.html")
+path.write_text(html, encoding="utf-8")
+print(f"Створено: {path} ({path.stat().st_size} байт)")
