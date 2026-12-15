@@ -1,174 +1,770 @@
-from pathlib import Path
 
-html = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Останній потяг — Мандрівник</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мандрівник — Останній потяг</title>
 <style>
-:root{
-  --bg:#e9e5dc;--panel:#f4f0e8;--panel2:#e2ddd2;--text:#252722;
-  --muted:#686b63;--accent:#8b6844;--accent2:#b58a5b;--line:#c9c1b3;
-  --shadow:0 12px 35px rgba(40,35,25,.10);
+:root {
+  --text:#eee8dc;
+  --muted:#b8ad9b;
+  --panel:rgba(15,17,19,.53);
+  --line:rgba(220,210,190,.2);
 }
-body.night{
-  --bg:#15191d;--panel:#20272d;--panel2:#29333a;--text:#e7e6df;
-  --muted:#aab2b5;--accent:#d5a66f;--accent2:#e2bc88;--line:#3b474e;
-  --shadow:0 12px 35px rgba(0,0,0,.28);
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  min-height:100vh;
+  color:var(--text);
+  background:#101214;
+  font-family:Georgia,"Times New Roman",serif;
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,"Times New Roman",serif;line-height:1.65;transition:.25s}
-button{font:inherit}
-.shell{max-width:780px;margin:auto;padding:18px 15px 45px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:22px}
-.brand{font:700 12px/1.2 Arial,sans-serif;letter-spacing:3px;color:var(--muted)}
-.theme{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:30px;padding:8px 13px;cursor:pointer;font:13px Arial}
-.screen{display:none;animation:appear .35s ease}
-.screen.active{display:block}
-@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.cover{min-height:75vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:30px 12px}
-.kicker{font:12px Arial,sans-serif;letter-spacing:4px;color:var(--accent);text-transform:uppercase}
-h1{font-size:clamp(36px,9vw,62px);line-height:1.03;margin:18px 0 12px;font-weight:500}
-.subtitle{color:var(--muted);font-style:italic;margin:0 auto 32px;max-width:440px}
-.primary,.choice,.secondary{cursor:pointer;border-radius:12px;padding:13px 16px;transition:.2s}
-.primary{border:0;background:var(--accent);color:#fff;font:700 14px Arial,sans-serif;letter-spacing:1px}
-.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
-.secondary{border:1px solid var(--line);background:var(--panel);color:var(--text)}
-.loading{font:13px Arial,sans-serif;letter-spacing:2px;color:var(--accent);margin-top:24px;min-height:24px}
-.loader{height:3px;background:var(--panel2);border-radius:4px;overflow:hidden;margin:12px auto;width:min(260px,80%)}
-.loader span{display:block;height:100%;width:0;background:var(--accent2);animation:load 2.2s ease forwards}
-@keyframes load{to{width:100%}}
-.story-card,.total-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,5vw,34px);box-shadow:var(--shadow)}
-.chapter{font:11px Arial,sans-serif;letter-spacing:2.5px;color:var(--accent);text-transform:uppercase;margin-bottom:14px}
-h2{font-size:clamp(25px,6vw,36px);font-weight:500;line-height:1.15;margin:0 0 18px}
-.story p{margin:0 0 15px}
-.story em{color:var(--accent)}
-.prompt{margin:26px 0 12px;font-weight:bold}
-.choices{display:grid;gap:10px;margin-top:12px}
-.choice{width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:14px 16px}
-.choice:hover{border-color:var(--accent);transform:translateX(3px)}
-.choice strong{color:var(--accent);margin-right:8px}
-.meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font:11px Arial,sans-serif;margin-bottom:16px}
-.progress{height:3px;background:var(--panel2);margin-bottom:22px;border-radius:4px;overflow:hidden}
-.progress span{display:block;height:100%;background:var(--accent);width:20%;transition:.3s}
-.smallnote{color:var(--muted);font-size:13px;margin-top:22px}
-.total-title{text-align:center;margin-bottom:25px}
-.total-title h2{font-size:34px}
-.rank{font-size:46px;color:var(--accent);margin:4px 0}
-.stat{margin:16px 0}
-.stat-head{display:flex;justify-content:space-between;font:13px Arial,sans-serif;margin-bottom:6px}
-.bar{height:8px;background:var(--panel2);border-radius:8px;overflow:hidden}
-.bar span{display:block;height:100%;background:var(--accent2);border-radius:8px;transition:width .6s}
-.quote{border-left:2px solid var(--accent);padding:8px 0 8px 16px;color:var(--muted);font-style:italic;margin:25px 0}
-.chat{margin-top:26px;border-top:1px solid var(--line);padding-top:22px}
-.chatlog{display:grid;gap:9px;margin:12px 0;max-height:260px;overflow:auto}
-.bubble{padding:10px 13px;border-radius:13px;background:var(--panel2);max-width:90%;font-size:14px}
-.bubble.you{justify-self:end;background:var(--accent);color:white}
-.chatrow{display:flex;gap:8px}
-.chatrow input{min-width:0;flex:1;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font:14px Arial}
-.chatrow button{border:0;background:var(--accent);color:white;border-radius:10px;padding:0 15px}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-.footer{text-align:center;color:var(--muted);font:11px Arial,sans-serif;margin-top:22px;letter-spacing:1px}
-@media(max-width:480px){.shell{padding:13px 11px 32px}.story-card{padding:21px 18px}.topbar{margin-bottom:14px}}
+#scene {
+  position:fixed;
+  inset:0;
+  z-index:-2;
+  transition:background 1.2s ease;
+  background:
+    radial-gradient(ellipse at 50% 70%,#55534b 0%,transparent 45%),
+    linear-gradient(#171c22,#30302b 55%,#111416);
+}
+#scene::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,rgba(0,0,0,.35),transparent 50%,rgba(0,0,0,.4)),
+             linear-gradient(0deg,rgba(0,0,0,.65),transparent 50%);
+}
+body[data-scene="train"] #scene {
+  background:
+    repeating-linear-gradient(90deg,transparent 0 17%,rgba(180,160,120,.12) 17.2% 17.7%,transparent 18% 35%),
+    linear-gradient(180deg,#171c21,#45413a 55%,#17191b);
+}
+body[data-scene="tunnel"] #scene {
+  background:
+    radial-gradient(ellipse at 50% 45%,#514b3d 0%,#292722 22%,transparent 58%),
+    linear-gradient(#080a0d,#25221d,#080a0d);
+}
+body[data-scene="city"] #scene {
+  background:
+    linear-gradient(90deg,transparent 5%,rgba(10,13,17,.85) 5% 12%,transparent 12% 24%,rgba(10,13,17,.8) 24% 33%,transparent 33% 68%,rgba(10,13,17,.8) 68% 77%,transparent 77%),
+    linear-gradient(180deg,#697078 0%,#373c40 38%,#16191b 100%);
+}
+body[data-scene="room"] #scene {
+  background:
+    radial-gradient(ellipse at 50% 30%,#6b5a40,transparent 55%),
+    linear-gradient(135deg,#29241d,#111315);
+}
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:14px 17px;
+  background:rgba(0,0,0,.35);
+  border-bottom:1px solid var(--line);
+  font-family:Arial,sans-serif;
+}
+header strong { letter-spacing:2px; font-size:13px; }
+header button {
+  color:var(--muted);
+  background:none;
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:7px 12px;
+}
+main {
+  width:min(760px,100%);
+  margin:auto;
+  padding:10vh 18px 70px;
+}
+.panel {
+  background:var(--panel);
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:4px;
+  padding:clamp(22px,5vw,42px);
+  backdrop-filter:blur(5px);
+  box-shadow:0 15px 60px rgba(0,0,0,.2);
+}
+.kicker {
+  color:#c3a879;
+  font:11px Arial,sans-serif;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  margin-bottom:18px;
+}
+h1 {
+  font-size:clamp(30px,7vw,47px);
+  font-weight:normal;
+  margin:0 0 28px;
+  line-height:1.1;
+}
+.story {
+  font-size:19px;
+  line-height:1.75;
+  white-space:pre-line;
+}
+.story p { margin:0 0 18px; }
+.choices { margin-top:32px; display:grid; gap:10px; }
+.choice {
+  width:100%;
+  text-align:left;
+  color:var(--text);
+  background:rgba(20,20,19,.42);
+  border:1px solid var(--line);
+  padding:16px 18px;
+  font:17px Georgia,serif;
+  cursor:pointer;
+  transition:.2s;
+}
+.choice:hover {
+  background:rgba(150,125,83,.22);
+  border-color:#b69b6d;
+  transform:translateX(3px);
+}
+.choice small {
+  display:block;
+  color:var(--muted);
+  font:12px Arial,sans-serif;
+  margin-top:7px;
+}
+.note {
+  color:var(--muted);
+  font:12px Arial,sans-serif;
+  margin-top:24px;
+  line-height:1.5;
+}
+#journal {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:5;
+  overflow:auto;
+  background:rgba(8,10,11,.96);
+  padding:25px 18px 60px;
+}
+.journal-inner { max-width:700px; margin:auto; }
+.journal-entry {
+  display:block;
+  width:100%;
+  padding:15px;
+  margin:9px 0;
+  text-align:left;
+  background:rgba(255,255,255,.05);
+  color:var(--text);
+  border:1px solid var(--line);
+  font:16px Georgia,serif;
+}
+.journal-entry small {
+  display:block;
+  color:var(--muted);
+  margin-top:5px;
+}
+.secondary {
+  color:var(--muted);
+  background:transparent;
+  border:1px solid var(--line);
+  padding:10px 14px;
+  margin:8px 8px 8px 0;
+  border-radius:2px;
+}
+#character {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:6;
+  background:rgba(8,10,11,.97);
+  padding:25px 18px;
+  overflow:auto;
+}
+#character .inner { max-width:650px; margin:auto; }
+.trait {
+  border-bottom:1px solid var(--line);
+  padding:15px 0;
+  line-height:1.5;
+}
+.trait b { color:#c5a879; }
+footer {
+  text-align:center;
+  color:rgba(230,220,200,.45);
+  font:11px Arial,sans-serif;
+  padding:25px;
+  letter-spacing:2px;
+}
+@media(max-width:500px) {
+  main { padding-top:7vh; }
+  .story { font-size:18px; }
+  .panel { padding:23px 19px; }
+}
 </style>
 </head>
-<body>
-<div class="shell">
-  <div class="topbar">
-    <div class="brand">МАНДРІВНИК / ІНТЕРАКТИВНА ІСТОРІЯ</div>
-    <button class="theme" id="themeBtn" onclick="toggleTheme()">☾ Нічний режим</button>
+<body data-scene="station">
+<div id="scene"></div>
+<header>
+  <strong>МАНДРІВНИК</strong>
+  <div>
+    <button onclick="openJournal()">Журнал</button>
+    <button onclick="openCharacter()">Пам'ять</button>
   </div>
+</header>
 
-  <section class="screen active" id="welcome">
-    <div class="cover">
-      <div class="kicker">Історія № 001</div>
-      <h1>Останній<br>потяг</h1>
-      <p class="subtitle">Ти не пам'ятаєш, звідки прийшов. Але, здається, тебе тут чекали.</p>
-      <button class="primary" onclick="beginLoading()">УВІЙТИ В ІСТОРІЮ</button>
-      <div class="loading" id="loadingText"></div>
-      <div class="loader" id="loader" style="display:none"><span></span></div>
-    </div>
+<main>
+  <section class="panel">
+    <div class="kicker" id="chapter">Невідоме місце</div>
+    <h1 id="title">Останній потяг</h1>
+    <div class="story" id="story"></div>
+    <div class="choices" id="choices"></div>
+    <div class="note" id="note"></div>
   </section>
+</main>
+<footer>НЕ ВСІ ДОРОГИ ВЕДУТЬ ТУДИ, КУДИ ТИ ДУМАЄШ</footer>
 
-  <section class="screen" id="story">
-    <div class="meta"><span id="chapterMeta">РОЗДІЛ 01</span><span id="stepMeta">КРОК 1</span></div>
-    <div class="progress"><span id="progressBar"></span></div>
-    <article class="story-card">
-      <div class="chapter" id="chapterTag">ПЛАТФОРМА</div>
-      <h2 id="storyTitle"></h2>
-      <div class="story" id="storyText"></div>
-      <div class="prompt" id="prompt"></div>
-      <div class="choices" id="choices"></div>
-      <div class="smallnote" id="storyNote"></div>
-    </article>
-  </section>
+<div id="journal">
+  <div class="journal-inner">
+    <div class="kicker">Особисті записи</div>
+    <h1>Журнал</h1>
+    <p class="note">Тут залишаються тільки ті моменти, які ти пережив.</p>
+    <div id="journalList"></div>
+    <button class="secondary" onclick="closeJournal()">Повернутися</button>
+    <button class="secondary" onclick="resetGame()">Почати спочатку</button>
+  </div>
+</div>
 
-  <section class="screen" id="total">
-    <div class="total-card">
-      <div class="total-title">
-        <div class="kicker">Кінець цього маршруту</div>
-        <h2>ПІДСУМОК</h2>
-        <div class="rank" id="rank">—</div>
-        <div style="color:var(--muted);font:12px Arial;letter-spacing:2px" id="routeName">МАРШРУТ</div>
-      </div>
-      <p id="totalIntro"></p>
-      <div id="stats"></div>
-      <div class="quote" id="lastQuote"></div>
-      <div class="chat">
-        <div class="chapter">ДІАЛОГ / НЕВІДОМИЙ АБОНЕНТ</div>
-        <p id="chatIntro">На екрані з'являється повідомлення. Номер відправника приховано.</p>
-        <div class="chatlog" id="chatlog">
-          <div class="bubble">Ти вже вирішив, ким був у цій історії. А тепер скажи: ти справді думаєш, що це була перша зустріч?</div>
-        </div>
-        <div class="chatrow">
-          <input id="chatInput" maxlength="180" placeholder="Написати відповідь..." onkeydown="if(event.key==='Enter')sendChat()">
-          <button onclick="sendChat()">↗</button>
-        </div>
-        <div class="smallnote">Це локальний діалог із заготовленими відповідями, не підключений до живого ШІ.</div>
-      </div>
-      <div class="actions">
-        <button class="primary" onclick="restart()">ПРОЙТИ ІНШИЙ МАРШРУТ</button>
-        <button class="secondary" onclick="showScreen('welcome')">На головну</button>
-      </div>
-    </div>
-  </section>
-  <div class="footer">НЕ ВСІ ІСТОРІЇ МАЮТЬ КІНЕЦЬ</div>
+<div id="character">
+  <div class="inner">
+    <div class="kicker">Те, що залишилося з тобою</div>
+    <h1>Пам'ять</h1>
+    <div id="characterContent"></div>
+    <button class="secondary" onclick="closeCharacter()">Назад</button>
+  </div>
 </div>
 
 <script>
-const story = {
-start:{tag:"ПЛАТФОРМА",title:"Початок",text:[
-"Ти стоїш на залізничній платформі.",
-"Не пам'ятаєш, як сюди потрапив. Не знаєш, котра година. Не знаєш навіть назви станції.",
-"Навколо майже нікого. Старі лавки, тьмяне освітлення, табло з нерухомими цифрами.",
-"На платформі стоїть чоловік у сірому пальті. Він дивиться на тебе вже досить довго.",
-"— Ти запізнився, — каже він.",
-"— Куди?",
-"Чоловік хмуриться. Кілька секунд мовчить, а потім відводить погляд.",
-"— Значить, знову.",
-"З тунелю чути звук потяга. Він наближається, хоча світло фар чомусь не з'являється. Потяг зупиняється перед тобою. Двері відчиняються.",
-"Усередині горить тепле світло. Видно кілька пасажирів. Біля вікна сидить маленька дівчинка. Вона дивиться прямо на тебе й усміхається.",
-"Ти не знаєш нікого з них. Але чомусь відчуваєш, що вони знають тебе."
-],prompt:"Що робитимеш?",choices:[["А","Зайти в потяг.","A"],["Б","Залишитися на платформі.","B"]]},
-A:{tag:"ВАГОН",title:"Ти заходиш у потяг",text:[
-"Двері за спиною зачиняються. У вагоні тихо. Над дверима немає номера маршруту, лише маленький екран із написом: «Наступна зупинка — Терни».",
-"Ти проходиш повз пасажирів. Чоловік із газетою навіть не піднімає очей. Навпроти нього сидить жінка, яка тримає в руках порожню дитячу коляску.",
-"Дівчинка біля вікна продовжує дивитися на тебе.",
-"— Ти довго, — каже вона.",
-"— Ми знайомі?",
-"— Ти завжди так питаєш.",
-"Вона опускає очі й починає малювати щось пальцем на запітнілому склі. Ти помічаєш два вільних місця."
-],prompt:"Твій вибір:",choices:[["А1","Сісти поруч із дівчинкою.","A1"],["А2","Пройти далі вагоном і пошукати когось, хто пояснить, що відбувається.","A2"]]},
-B:{tag:"ПЛАТФОРМА",title:"Ти залишаєшся",text:[
-"Двері потяга починають зачинятися. Дівчинка біля вікна різко підводиться. Вона щось говорить, але скло не пропускає звуку.",
-"Потяг рушає. Чоловік у сірому пальті стоїть поруч.",
-"— Не найкращий вибір, — каже він.",
-"— А який правильний?",
-"Він дивиться на тебе так, ніби ти щойно сказав щось дуже смішне.",
-"— Правильного не існує.",
-"Потяг зникає в тунелі. На табло змінюються цифри. Тепер там написано: «Наступний потяг прибуде після прибуття попереднього»."
-],prompt:"Що робитимеш?",choices:[["Б1","Піти за чоловіком.","B1"],["Б2","Спуститися в тунель услід за потягом.","B2"]]},
+const scenes = {
+  start: {
+    chapter:"Платформа",
+    title:"Останній потяг",
+    bg:"station",
+    text:`Ти не пам'ятаєш, як сюди потрапив.
+
+Під ногами — стара плитка. Над головою — металеві балки, вкриті темними плямами. Лампи світять нерівномірно, наче станція отримує електрику з останніх сил.
+
+На платформі майже нікого немає.
+
+Десь далеко чути гул. Не схожий на потяг. Радше на величезний механізм, який працює за стіною.
+
+Біля колони стоїть чоловік у сірому пальті. Він дивиться прямо на тебе.
+
+— Ти запізнився.
+
+Ти хочеш запитати, куди саме. Але чоловік уже відвернувся.
+
+На табло немає назви станції. Лише одне слово: «ОСТАННІЙ».`,
+    choices:[
+      {text:"А. Сісти на потяг, що наближається.",to:"train",action:"Ти обрав потяг."},
+      {text:"Б. Залишитися на платформі й піти за чоловіком.",to:"platform",action:"Ти залишився на платформі."}
+    ]
+  },
+
+  train: {
+    chapter:"Потяг",
+    title:"Вагон № 7",
+    bg:"train",
+    text:`Двері відчиняються без звуку.
+
+У вагоні тепло. Сидіння старі, але чисті. За вікнами немає тунелю — лише темрява, яка іноді змінюється слабкими відблисками.
+
+У вагоні троє пасажирів.
+
+Дівчина біля вікна дивиться на тебе так, ніби чекала саме на тебе.
+
+Чоловік із газетою тримає її догори ногами.
+
+Жінка з дитячим візком дивиться на підлогу.
+
+Ти сідаєш. Потяг рушає.
+
+— Цього разу не виходь на наступній, — тихо каже дівчина.
+
+Табло над дверима показує: «ТЕРНИ».`,
+    choices:[
+      {text:"Поговорити з дівчиною.",to:"girl",action:"Ти заговорив із дівчиною."},
+      {text:"Запитати, звідки вона тебе знає.",to:"girl_past",action:"Ти запитав про минуле."},
+      {text:"Згадати чоловіка в сірому пальті.",to:"girl_gray",action:"Ти розповів про чоловіка."},
+      {text:"Оглянути інших пасажирів.",to:"passengers",action:"Ти придивився до пасажирів."},
+      {text:"Вийти в іншу частину вагона.",to:"wagon",action:"Ти пішов досліджувати потяг."}
+    ]
+  },
+
+  girl: {
+    chapter:"Потяг",
+    title:"Знайоме обличчя",
+    bg:"train",
+    text:`— Ми знайомі? — питаєш ти.
+
+Дівчина ледь усміхається.
+
+— Це залежить від того, що ти пам'ятаєш.
+
+Вона дивиться у вікно. За склом на мить з'являється освітлена вулиця. Там стоїть людина, схожа на тебе.
+
+— Ти завжди починаєш із цього питання, — додає вона.
+
+— Завжди?
+
+— Неважливо. Ти все одно не повіриш.`,
+    choices:[
+      {text:"Запитати її ім'я.",to:"girl_name",action:"Ти попросив назватися."},
+      {text:"Запитати, чому не можна виходити в Тернах.",to:"girl_ter",action:"Ти запитав про Терни."},
+      {text:"Замовкнути й спостерігати.",to:"passengers",action:"Ти вирішив поки мовчати."}
+    ]
+  },
+
+  girl_past: {
+    chapter:"Потяг",
+    title:"Попередні рази",
+    bg:"train",
+    text:`— Звідки ти мене знаєш?
+
+— Ти справді хочеш це почути?
+
+— Так.
+
+Дівчина довго мовчить.
+
+— Ти приходив сюди різним. Іноді сердитим. Іноді наляканим. Одного разу ти навіть не захотів зі мною говорити.
+
+Вона повертається до тебе.
+
+— Але ти ніколи не запитував, чи я пам'ятаю тебе.`,
+    choices:[
+      {text:"Запитати, чи пам'ятає вона.",to:"girl_memory",action:"Ти запитав про її пам'ять."},
+      {text:"Запитати, що сталося минулого разу.",to:"girl_ter",action:"Ти захотів дізнатися більше."}
+    ]
+  },
+
+  girl_gray: {
+    chapter:"Потяг",
+    title:"Чоловік у пальті",
+    bg:"train",
+    text:`— На платформі був чоловік у сірому пальті. Він сказав, що я запізнився.
+
+Дівчина перестає усміхатися.
+
+— Він так і сказав?
+
+— Так.
+
+— Тоді він уже почав.
+
+— Що почав?
+
+— Нічого. Забудь. Якщо він знову з'явиться, не погоджуйся йти за ним.`,
+    choices:[
+      {text:"Запитати, що означає «вже почав».",to:"girl_memory",action:"Ти наполіг на поясненні."},
+      {text:"Запитати, чому вона боїться його.",to:"girl_ter",action:"Ти запитав про її страх."}
+    ]
+  },
+
+  girl_name: {
+    chapter:"Потяг",
+    title:"Ім'я",
+    bg:"train",
+    text:`— Як тебе звати?
+
+Вона дивиться на тебе. Усмішка зникає.
+
+— Ти не пам'ятаєш навіть цього?
+
+Вона називає ім'я, але шум коліс перекриває останній склад. Ти чуєш лише початок. Наче слово знайоме, але не можеш згадати звідки.
+
+— Потім, — каже вона. — Можливо, потім ти згадаєш.`,
+    choices:[
+      {text:"Попросити повторити.",to:"girl_memory",action:"Ти попросив повторити ім'я."},
+      {text:"Не наполягати.",to:"passengers",action:"Ти залишив це питання."}
+    ]
+  },
+
+  girl_memory: {
+    chapter:"Потяг",
+    title:"Те, що забувається",
+    bg:"train",
+    text:`— Ти говориш так, ніби я вже був тут.
+
+— А хіба ні?
+
+Вона дістає з кишені невелику металеву пластинку. На ній подряпане твоє ім'я. Або щось дуже схоже на нього.
+
+— Я не можу сказати тобі все. Не тому, що не хочу.
+
+— А чому?
+
+— Тому що деякі речі ти маєш згадати сам.`,
+    choices:[
+      {text:"Взяти пластинку.",to:"girl_token",action:"Ти взяв металеву пластинку."},
+      {text:"Відмовитися від неї.",to:"girl_ter",action:"Ти відмовився від пластинки."}
+    ]
+  },
+
+  girl_token: {
+    chapter:"Потяг",
+    title:"Металева пластинка",
+    bg:"train",
+    text:`Метал холодний. На звороті є маленький знак — три лінії, що сходяться в одну точку.
+
+Коли ти торкаєшся його пальцем, у голові виникає короткий спалах: сходи, червоне світло і чийсь голос.
+
+Потім усе зникає.
+
+— Збережи її, — каже дівчина. — Але не показуй людям у формі.`,
+    choices:[
+      {text:"Запитати про людей у формі.",to:"girl_ter",action:"Ти запитав про людей у формі."},
+      {text:"Сховати пластинку.",to:"ter_arrival",action:"Ти сховав пластинку."}
+    ]
+  },
+
+  girl_ter: {
+    chapter:"Потяг",
+    title:"Терни",
+    bg:"train",
+    text:`— Що не так із Тернами?
+
+— Там усе не так, як здається.
+
+— Це місто?
+
+— Колись було.
+
+Дівчина нахиляється ближче.
+
+— Коли двері відчиняться, ти побачиш людей. Вони будуть знати тебе. Деякі навіть зрадіють.
+
+— А інші?
+
+— Інші знатимуть, що ти не повинен був повернутися.
+
+Потяг сповільнюється.`,
+    choices:[
+      {text:"Підготуватися до виходу.",to:"ter_arrival",action:"Ти приготувався до виходу."},
+      {text:"Запитати, чи вона піде з тобою.",to:"girl_leave",action:"Ти запитав, чи вона вийде."}
+    ]
+  },
+
+  girl_leave: {
+    chapter:"Потяг",
+    title:"Не зараз",
+    bg:"train",
+    text:`— Ти вийдеш зі мною?
+
+— Ні.
+
+Вона відповідає надто швидко.
+
+— Чому?
+
+— Тому що я вже там.
+
+Двері відчиняються. На платформі нікого немає. Але ти чуєш, як хтось вимовляє твоє ім'я.`,
+    choices:[
+      {text:"Вийти з потяга.",to:"ter_arrival",action:"Ти вийшов із потяга."},
+      {text:"Залишитися у вагоні.",to:"stay_train",action:"Ти вирішив не виходити."}
+    ]
+  },
+
+  stay_train: {
+    chapter:"Потяг",
+    title:"Без зупинки",
+    bg:"train",
+    text:`Двері зачиняються.
+
+Дівчина не дивиться на тебе.
+
+— Ти знову зробив це, — каже вона.
+
+Потяг рушає. За вікном повільно зникають вогні міста.
+
+Табло перемикається. Тепер там написано: «ПОВЕРНЕННЯ».
+
+Ти не знаєш, куди саме повертаєшся.`,
+    choices:[
+      {text:"Підійти до машиніста.",to:"wagon",action:"Ти вирішив знайти машиніста."},
+      {text:"Залишитися з дівчиною.",to:"girl_memory",action:"Ти повернувся до дівчини."}
+    ]
+  },
+
+  passengers: {
+    chapter:"Потяг",
+    title:"Пасажири",
+    bg:"train",
+    text:`Чоловік із газетою перегортає сторінку. Ти помічаєш дату: вона ще не настала.
+
+Жінка з візком піднімає очі. У візку немає дитини. Лише старий годинник, який цокає надто голосно.
+
+— Не дивіться на нього, — шепоче жінка.
+
+— На кого?
+
+Вона дивиться на тебе.
+
+— На того, хто сидить на вашому місці.`,
+    choices:[
+      {text:"Оглянути своє місце.",to:"seat",action:"Ти перевірив своє місце."},
+      {text:"Запитати жінку про годинник.",to:"woman",action:"Ти заговорив із жінкою."},
+      {text:"Звернутися до чоловіка з газетою.",to:"newspaper",action:"Ти заговорив із чоловіком."}
+    ]
+  },
+
+  seat: {
+    chapter:"Потяг",
+    title:"Порожнє місце",
+    bg:"train",
+    text:`На твоєму місці лежить складений аркуш.
+
+На ньому короткий запис:
+
+«Не дозволяй їм називати це поверненням».
+
+Почерк здається знайомим. Дуже знайомим.
+
+Ти перевертаєш аркуш. З іншого боку написано лише одне слово: «ЗНОВУ».`,
+    choices:[
+      {text:"Забрати аркуш.",to:"wagon",action:"Ти забрав аркуш."},
+      {text:"Показати його дівчині.",to:"girl_gray",action:"Ти показав запис дівчині."}
+    ]
+  },
+
+  woman: {
+    chapter:"Потяг",
+    title:"Годинник",
+    bg:"train",
+    text:`— Чий це годинник?
+
+— Ваш.
+
+— Мій?
+
+— Ви залишили його тут.
+
+Жінка накриває годинник тканиною.
+
+— Тільки цього разу не заводьте його. Минулого разу через це все зупинилося.`,
+    choices:[
+      {text:"Попросити пояснити.",to:"wagon",action:"Ти попросив пояснень."},
+      {text:"Відійти від жінки.",to:"ter_arrival",action:"Ти відійшов."}
+    ]
+  },
+
+  newspaper: {
+    chapter:"Потяг",
+    title:"Газета",
+    bg:"train",
+    text:`— Що читаєте?
+
+Чоловік опускає газету.
+
+На першій сторінці фотографія станції, з якої ти вирушив. Під нею заголовок:
+
+«Зникнення пасажира. Поліція не виключає добровільного відходу».
+
+На фото — ти.
+
+Чоловік складає газету.
+
+— Тепер розумієте, чому я не дивлюся на вас?`,
+    choices:[
+      {text:"Вимагати газету.",to:"wagon",action:"Ти зажадав газету."},
+      {text:"Запитати, коли зроблено фото.",to:"ter_arrival",action:"Ти запитав про фотографію."}
+    ]
+  },
+
+  wagon: {
+    chapter:"Потяг",
+    title:"Службовий вагон",
+    bg:"train",
+    text:`Ти проходиш повз кілька вагонів. Двері між ними відчиняються важче, ніж звичайні.
+
+У кінці коридору знаходиш невелике службове приміщення.
+
+На стіні висить схема потяга. Але замість номерів вагонів на ній написані назви.
+
+«Платформа». «Терни». «Нижній сектор». «Повернення».
+
+Один вагон закреслений. Поруч написано: «Не відновлювати».`,
+    choices:[
+      {text:"Знайти провідника.",to:"conductor",action:"Ти почав шукати провідника."},
+      {text:"Роздивитися схему.",to:"map_train",action:"Ти вивчив схему потяга."},
+      {text:"Повернутися до пасажирів.",to:"passengers",action:"Ти повернувся до пасажирів."}
+    ]
+  },
+
+  conductor: {
+    chapter:"Потяг",
+    title:"Провідник",
+    bg:"room",
+    text:`У службовій кімнаті сидить провідник. Його форма чиста, наче він щойно її вдягнув.
+
+— Квиток, будь ласка.
+
+Ти пояснюєш, що квитка немає.
+
+— Тоді вам потрібно визначитися, куди ви прямуєте.
+
+— А якщо я не знаю?
+
+Провідник дивиться на тебе поверх окулярів.
+
+— Тоді маршрут визначать за вас.`,
+    choices:[
+      {text:"Запитати, хто визначає маршрут.",to:"map_train",action:"Ти запитав про маршрут."},
+      {text:"Повернутися до свого вагона.",to:"ter_arrival",action:"Ти повернувся до вагона."}
+    ]
+  },
+
+  map_train: {
+    chapter:"Потяг",
+    title:"Схема",
+    bg:"room",
+    text:`Ти проводиш пальцем по схемі.
+
+Лінії не схожі на залізничні колії. Вони перетинаються, розходяться, повертаються до самих себе.
+
+Поруч із назвою «Терни» є кілька позначок. Одна з них зроблена від руки.
+
+«Верхній сектор — не для тих, хто пам'ятає».
+
+Підпису немає.`,
+    choices:[
+      {text:"Запам'ятати позначку й повернутися.",to:"ter_arrival",action:"Ти запам'ятав схему."},
+      {text:"Пошукати на схемі закреслений вагон.",to:"map_secret",action:"Ти шукав закреслений вагон."}
+    ]
+  },
+
+  map_secret: {
+    chapter:"Потяг",
+    title:"Закреслений маршрут",
+    bg:"room",
+    text:`За схемою прихована стара фотографія.
+
+На ній кілька людей стоять біля потяга. Обличчя майже стерті. Але один чоловік дивиться просто в камеру.
+
+Той самий чоловік у сірому пальті.
+
+На звороті фотографії написано:
+
+«Він не пасажир».`,
+    choices:[
+      {text:"Забрати фотографію.",to:"ter_arrival",action:"Ти забрав фотографію."},
+      {text:"Повернути її на місце.",to:"ter_arrival",action:"Ти залишив фотографію."}
+    ]
+  },
+
+  platform: {
+    chapter:"Платформа",
+    title:"Чоловік у сірому",
+    bg:"station",
+    text:`Ти сходиш із платформи й прямуєш за чоловіком.
+
+Він не поспішає. Але відстань між вами не скорочується.
+
+Коридор закінчується ще однією платформою. Тут немає табло, лавок чи освітлення. Лише одна лампа над дверима.
+
+Чоловік зупиняється.
+
+— Ти все-таки вирішив не їхати.
+
+— Куди веде потяг?
+
+— Туди, куди ти вже їздив.
+
+Він показує на двері. За ними чути голос. Твій власний голос.`,
+    choices:[
+      {text:"Запитати про попередні спроби.",to:"gray_attempts",action:"Ти запитав про попередні спроби."},
+      {text:"Вимагати від нього відповідей.",to:"gray_demand",action:"Ти зажадав пояснень."},
+      {text:"Пройти за двері.",to:"double",action:"Ти пройшов за двері."},
+      {text:"Повернутися до потяга.",to:"train",action:"Ти повернувся до потяга."}
+    ]
+  },
+
+  gray_attempts: {
+    chapter:"Платформа",
+    title:"Скільки разів?",
+    bg:"station",
+    text:`— Скільки разів я тут був?
+
+— Достатньо.
+
+— Щоразу все закінчувалося однаково?
+
+Чоловік зітхає.
+
+— Ні. І саме це проблема.
+
+Він дивиться на твої руки.
+
+— Ти змінюєшся. Навіть коли думаєш, що починаєш спочатку.`,
+    choices:[
+      {text:"Запитати, що саме змінюється.",to:"gray_truth",action:"Ти запитав про зміни."},
+      {text:"Торкнутися його плеча.",to:"double",action:"Ти торкнувся його плеча."}
+    ]
+  },
+
+  gray_demand: {
+    chapter:"Платформа",
+    title:"Відповіді",
+    bg:"station",
+    text:`— Досить загадок. Хто ти?
+
+— Той, хто залишається, коли інші йдуть.
+
+— Що це за місце?
+
+— Місце, яке пам'ятає тебе краще, ніж ти сам.
+
+— Чому я тут?
+
+Чоловік уперше дивиться тобі прямо в очі.
+
+— Оце питання я й чекав.`,
+    choices:[
+      {text:"Запитати, що сталося з тобою.",to:"gray_truth",action:"Ти запитав про себе."},
+      {text:"Не слухати й піти за двері.",to:"double",action:"Ти пішов за двері."}
+    ]
+  },
+
+  gray_truth: {
+    chapter:"Платформа",
+    title:"Не вся правда",
+    bg:"station",
+    text:`— Я можу розповісти тобі, що відбувається. Але ти почнеш шукати винного.
+
+— А хіба його немає?
+
+— Є. Але це не означає, що ти його впізнаєш.
+
+Він відчиняє двері.
+
+— Подивись. Потім вирішуй, чи хочеш і далі ставити питання.`,
+    choices:[
+      {text:"Увійти.",to:"double",action:"Ти увійшов у кімнату."},
+      {text:"Відмовитися й повернутися.",to:"train",action:"Ти відмовився."}
+    ]
+  },
+
+  double: {
+    chapter:"За платформою",
+    title:"Інший ти",
+    bg:"room",
+    text:`У кімнаті стоїть людина.
+
+Ти впізнаєш обличчя одразу.
+
+Це ти.
+
+Він виглядає втомленішим. На щоці — старий шрам. Одяг забруднений, ніби він довго йшов під дощем.
+
+— Не підходь, — каже він.
+
+Зунель услід за потягом.","B2"]]},
 A1:{tag:"ВАГОН / ДИТИНА",title:"Поруч із дитиною",text:[
 "Ти сідаєш поруч. Дівчинка не дивиться на тебе. Вона продовжує малювати на склі. Спочатку коло, потім кілька ліній, потім щось схоже на будинок.",
 "— Як тебе звати? — запитуєш ти.",
