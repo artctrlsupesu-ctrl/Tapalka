@@ -4,88 +4,254 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coin Tap</title>
+<title>Coin Tap 2.0</title>
 
 <style>
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: #101522;
+  background: #10131d;
   color: white;
   font-family: Arial, sans-serif;
   text-align: center;
 }
 
 header {
-  background: #202d43;
-  padding: 20px;
-  color: #ffd34e;
+  padding: 22px 10px;
   font-size: 25px;
   font-weight: bold;
-}
-
-nav {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  padding: 15px;
-}
-
-button {
-  border: none;
-  border-radius: 12px;
-  padding: 15px;
-  font-size: 17px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-nav button {
-  background: #35445f;
-  color: white;
-}
-
-nav button.active {
-  background: #ffd34e;
-  color: #222;
-}
-
-.page {
-  display: none;
-  padding: 15px;
-}
-
-.page.active { display: block; }
-
-.panel {
-  background: #202d43;
-  border-radius: 18px;
-  padding: 22px;
-  margin: 15px auto;
-  max-width: 400px;
+  color: #ffc94a;
 }
 
 .balance {
   font-size: 38px;
-  color: #ffd34e;
-  margin: 15px;
+  font-weight: bold;
+  margin: 20px;
+  color: #ffd45c;
 }
 
-#tap {
-  width: 190px;
-  height: 190px;
+.stats {
+  display: flex;
+  justify-content: space-around;
+  margin: 15px;
+  color: #b9c1d5;
+}
+
+.panel {
+  background: #1c2232;
+  margin: 15px;
+  padding: 20px;
+  border-radius: 18px;
+}
+
+.tap {
+  width: 175px;
+  height: 175px;
   border-radius: 50%;
-  background: linear-gradient(145deg,#ffe47a,#e99a19);
-  color: #34220a;
-  font-size: 32px;
-  box-shadow: 0 8px 0 #986014;
+  border: 5px solid #ffcf55;
+  background: linear-gradient(145deg,#ffe17a,#e99b20);
+  color: #392400;
+  font-size: 30px;
+  font-weight: bold;
+  box-shadow: 0 7px 0 #a56816;
   margin: 20px;
 }
 
-#tap:active {
+.tap:active {
   transform: translateY(5px);
-  box-shadow: 0 3px 0 #986014;
+  box-shadow: 0 2px 0 #a56816;
 }
 
-#spin {
+button {
+  cursor: pointer;
+}
+
+.upgrade, .roulette {
+  width: 100%;
+  padding: 15px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 12px;
+  background: #34476b;
+  color: white;
+  font-size: 16px;
+}
+
+.upgrade:active, .roulette:active {
+  background: #526c9e;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin: 15px;
+}
+
+.tabs button {
+  flex: 1;
+  padding: 13px;
+  border: none;
+  border-radius: 10px;
+  background: #293249;
+  color: white;
+}
+
+.tabs button.active {
+  background: #d99b2b;
+  color: #171717;
+}
+
+.hidden { display: none; }
+
+#message {
+  color: #ffc94a;
+  min-height: 25px;
+  margin: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>🪙 COIN TAP 2.0</header>
+
+<div class="balance">
+  🪙 <span id="balance">100</span>
+</div>
+
+<div class="stats">
+  <div>Тапи: <b id="clicks">0</b></div>
+  <div>За тап: <b id="power">1</b></div>
+</div>
+
+<div class="tabs">
+  <button class="active" onclick="showTab('mine',this)">⛏️ Майнінг</button>
+  <button onclick="showTab('shop',this)">🏪 Магазин</button>
+  <button onclick="showTab('casino',this)">🎰 Рулетка</button>
+</div>
+
+<div id="mine" class="panel">
+  <h2>Видобуток монет</h2>
+  <p>Натискай та заробляй!</p>
+  <button class="tap" onclick="tap()">TAP!</button>
+  <div id="message"></div>
+</div>
+
+<div id="shop" class="panel hidden">
+  <h2>🏪 Магазин покращень</h2>
+  <p>Покращуй силу натискання.</p>
+  <p>Твій рівень: <b id="level">1</b></p>
+  <p>Наступне покращення: <b id="nextPower">2</b> монети за тап</p>
+  <p>Ціна: 🪙 <b id="upgradeCost">50</b></p>
+  <button class="upgrade" onclick="buyUpgrade()">
+    ⚡ ПОКРАЩИТИ ТАП
+  </button>
+</div>
+
+<div id="casino" class="panel hidden">
+  <h2>🎰 Рулетка</h2>
+  <p>Вартість одного обертання: 10 монет</p>
+  <button class="roulette" onclick="spin()">КРУТИТИ РУЛЕТКУ</button>
+  <h2 id="result">❔</h2>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("coinTapSave")) || {
+  balance: 100,
+  clicks: 0,
+  power: 1,
+  level: 1,
+  upgradeCost: 50
+};
+
+function save() {
+  localStorage.setItem("coinTapSave", JSON.stringify(data));
+  update();
+}
+
+function update() {
+  document.getElementById("balance").textContent =
+    Math.floor(data.balance);
+
+  document.getElementById("clicks").textContent =
+    data.clicks;
+
+  document.getElementById("power").textContent =
+    data.power;
+
+  document.getElementById("level").textContent =
+    data.level;
+
+  document.getElementById("nextPower").textContent =
+    data.power + (data.level === 1 ? 1 : data.level);
+
+  document.getElementById("upgradeCost").textContent =
+    data.upgradeCost;
+}
+
+function tap() {
+  data.balance += data.power;
+  data.clicks++;
+
+  document.getElementById("message").textContent =
+    "+" + data.power + " 🪙";
+
+  save();
+}
+
+function buyUpgrade() {
+  if (data.balance < data.upgradeCost) {
+    document.getElementById("message").textContent =
+      "Не вистачає монет!";
+    return;
+  }
+
+  data.balance -= data.upgradeCost;
+  data.level++;
+  data.power++;
+
+  data.upgradeCost = Math.floor(data.upgradeCost * 1.8);
+
+  save();
+}
+
+function spin() {
+  if (data.balance < 10) {
+    document.getElementById("result").textContent =
+      "Недостатньо монет!";
+    return;
+  }
+
+  data.balance -= 10;
+
+  let prizes = [0, 5, 10, 20, 50, 100];
+  let prize = prizes[Math.floor(Math.random() * prizes.length)];
+
+  data.balance += prize;
+
+  document.getElementById("result").textContent =
+    prize === 0 ? "😢 Нічого!" : "🎉 +" + prize + " монет!";
+
+  save();
+}
+
+function showTab(tab, button) {
+  document.getElementById("mine").classList.add("hidden");
+  document.getElementById("shop").classList.add("hidden");
+  document.getElementById("casino").classList.add("hidden");
+
+  document.getElementById(tab).classList.remove("hidden");
+
+  document.querySelectorAll(".tabs button").forEach(b =>
+    b.classList.remove("active")
+  );
+
+  button.classList.add("active");
+}
+
+update();
+</script>
+
+</body>
+</html>
